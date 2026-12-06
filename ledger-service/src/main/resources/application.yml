@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: ledger-service
+
+server:
+  # Puerto fijo por servicio para poder levantarlos todos juntos en local (ver README).
+  port: 8081

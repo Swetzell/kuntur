@@ -19,7 +19,7 @@ class LedgerServiceApplicationTests {
     private RestTestClient client;
 
     @Test
-    void healthEndpointReportsUp() {
+    void healthDeberiaResponderUp() {
         client.get().uri("/actuator/health")
                 .exchange()
                 .expectStatus().isOk()

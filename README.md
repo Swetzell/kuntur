@@ -56,4 +56,4 @@ kuntur/
 └── mvnw, mvnw.cmd       # Maven Wrapper
 ```
 
-Cada servicio sigue arquitectura hexagonal (`domain`, `application`, `adapter.in`, `adapter.out`). Las convenciones de código y de colaboración están en [`CLAUDE.md`](CLAUDE.md).
+Cada servicio sigue arquitectura hexagonal (`dominio`, `aplicacion`, `adaptador.entrada`, `adaptador.salida`). Las convenciones de código y de colaboración están en [`CLAUDE.md`](CLAUDE.md).

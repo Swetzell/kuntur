@@ -28,20 +28,23 @@ docker compose down                        # bajar todo
 
 ## Convenciones de código
 
-- **Idioma:** código, identificadores, commits y títulos de PR en inglés. Documentación y ADRs en español.
-- **Arquitectura hexagonal por servicio:** `domain` (sin Spring ni JPA), `application` (casos de uso, puertos), `adapter.in` (REST, consumidores), `adapter.out` (persistencia, clientes, productores).
-- **Dinero:** siempre `BigDecimal` con moneda, encapsulado en el value object `Money`. Nunca `double` ni `float`.
-- **Dominio:** inmutable cuando sea posible; records para value objects; sin Lombok en `domain`.
+- **Idioma:**
+  - **En español:** descripciones de commits, títulos y cuerpos de PR, documentación y ADRs, nombres del dominio (clases, métodos y variables del negocio), nombres de tests y capas hexagonales.
+  - **En inglés:** tipos de Conventional Commits (`feat`, `fix`, `chore`, `test`, `docs`, `refactor`), APIs de Java y Spring, nombres de módulos y servicios (`ledger-service`, `transfer-service`).
+  - **Sin tildes ni ñ en identificadores:** `anio`, `tamanio`, `transaccion`.
+- **Arquitectura hexagonal por servicio:** `dominio` (sin Spring ni JPA), `aplicacion` (casos de uso, puertos), `adaptador.entrada` (REST, consumidores), `adaptador.salida` (persistencia, clientes, productores).
+- **Dinero:** siempre `BigDecimal` con moneda, encapsulado en el value object `Dinero`. Nunca `double` ni `float`.
+- **Dominio:** inmutable cuando sea posible; records para value objects; sin Lombok en `dominio`.
 - **Base de datos:** solo migraciones Flyway; prohibido `ddl-auto=update`.
 - **Errores HTTP:** `ProblemDetail` (RFC 9457).
 - **Reactivo:** nunca bloquear el event loop (`block()`, JDBC, I/O síncrono) en servicios WebFlux.
-- **Commits:** Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), con referencia al ticket (`feat(ledger): add Money value object (KUN-5)`).
+- **Commits:** Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), tipo en inglés, descripción en español y referencia al ticket (`feat(ledger): agrega value object Dinero (KUN-5)`).
 - **Ramas:** `feature/KUN-<n>-<descripcion-corta>`; un PR por ticket hacia `main`.
 
 ## Reglas de colaboración con la IA
 
 1. **Explica el porqué.** Al generar código no trivial (dominio, reactivo, saga, concurrencia), explica la decisión y la alternativa descartada. El objetivo del proyecto es aprender, no solo que funcione.
-2. **TDD en el dominio.** En `domain`, primero el test que falla, después la implementación mínima, después el refactor. No generes implementación de dominio sin su test.
+2. **TDD en el dominio.** En `dominio`, primero el test que falla, después la implementación mínima, después el refactor. No generes implementación de dominio sin su test.
 3. **No ocultes problemas.** Prohibido desactivar tests, bajar reglas de Sonar o agregar `@Disabled` para que el build pase.
 4. **Dependencias nuevas, justificadas.** Antes de agregar una dependencia, di para qué sirve y qué alternativa había.
 5. **Cero secretos** en código, configuración versionada o logs. Usa `.env` (ignorado) y variables de entorno.

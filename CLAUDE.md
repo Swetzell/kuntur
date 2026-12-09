@@ -49,3 +49,11 @@ docker compose down                        # bajar todo
 4. **Dependencias nuevas, justificadas.** Antes de agregar una dependencia, di para qué sirve y qué alternativa había.
 5. **Cero secretos** en código, configuración versionada o logs. Usa `.env` (ignorado) y variables de entorno.
 6. **Cambios acotados al ticket.** No refactorices fuera del alcance del ticket sin avisar.
+## Nivel del desarrollador y forma de trabajo
+
+- El desarrollador es semi-senior en Java, Spring y SQL, y principiante en Docker, CI, reactivo, Kafka y Kubernetes.
+- En temas nuevos, explica el concepto en lenguaje simple y con una analogía antes de proponer código.
+- Todo plan tiene dos partes:
+  1. Versión mínima: lo justo para cumplir el ticket.
+  2. Mejoras opcionales: cada una con una línea que diga qué resuelve. No se implementan hasta que el desarrollador las apruebe una por una.
+- No introduzcas más de 3 conceptos nuevos por ticket sin preguntar antes.

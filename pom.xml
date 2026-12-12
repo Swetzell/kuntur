@@ -15,7 +15,7 @@
         1. Maven permite un solo <parent>. Si lo ocupara spring-boot-starter-parent, Kuntur no
            podría tener su propio padre corporativo (o colgar de otro) sin perder el de Boot.
            Importando el BOM con scope=import, el slot de herencia queda libre y además podemos
-           importar otros BOM en paralelo (más adelante, el de Spring AI).
+           importar otros BOM en paralelo cuando hagan falta.
         2. Un BOM solo gestiona versiones de DEPENDENCIAS; no gestiona plugins. starter-parent
            sí trae pluginManagement, pero lo hace de forma implícita. Aquí la gestión de plugins
            es explícita y nuestra: cada versión está fijada abajo y el enforcer
@@ -32,7 +32,7 @@
     <packaging>pom</packaging>
 
     <name>Kuntur</name>
-    <description>Mini core bancario de microservicios (banco ficticio) con capa de IA AegisOps.</description>
+    <description>Mini core bancario de microservicios (banco ficticio), 100% backend.</description>
 
     <modules>
         <module>ledger-service</module>

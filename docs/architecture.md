@@ -1,22 +1,20 @@
 # Kuntur — Arquitectura
 
-Mini core bancario de microservicios (banco ficticio) con una capa de IA, AegisOps, que diagnostica incidentes del propio sistema a partir de su telemetría.
+Mini core bancario de microservicios (banco ficticio), 100% backend. El alcance se fijó en [ADR-0000](adr/0000-cambio-de-alcance.md).
 
 ## Servicios
 
 | Servicio | Stack | Responsabilidad |
 | :--- | :--- | :--- |
-| `transfer-service` | WebFlux, R2DBC, WebClient, Resilience4j, Redis | API pública de transferencias, idempotencia, orquestación de la saga, outbox reactivo |
+| `transfer-service` | Spring MVC en la v1 (WebFlux + R2DBC en la fase 6), Resilience4j | API pública de transferencias, idempotencia, orquestación de la saga, outbox |
 | `ledger-service` | Spring MVC, JPA | Contabilidad de doble entrada, reservas de fondos (holds), invariantes contables |
 | `fraud-service` | WebFlux | Motor antifraude simulado, con latencia y fallos configurables |
-| `aegisops-agent` | Spring AI | Diagnóstico de incidentes con aprobación humana |
-| `ops-mcp-server` | Spring AI MCP | Tools de solo lectura sobre logs, métricas, trazas y commits |
 
 ```mermaid
 flowchart LR
     CLIENT["Cliente API"] --> GW["API Gateway"]
-    GW --> TS["transfer-service (reactivo)"]
-    TS -->|"WebClient + Resilience4j"| FS["fraud-service"]
+    GW --> TS["transfer-service"]
+    TS -->|"HTTP + Resilience4j"| FS["fraud-service (reactivo)"]
     TS <-->|"comandos y eventos"| K[("Kafka API")]
     K <--> LS["ledger-service (JPA)"]
     TS --> PGT[("PostgreSQL transfers")]
@@ -24,8 +22,9 @@ flowchart LR
     TS --> R[("Redis")]
     K --> NOTIF["Notificaciones"]
     TS & LS & FS --> OTEL["OpenTelemetry"]
-    OTEL --> AG["AegisOps"]
 ```
+
+Diagrama de la arquitectura objetivo. En la v1 (fases 0 a 2) la saga usa llamadas REST síncronas; pasa a Kafka en la fase 3.
 
 ## Saga de transferencia (orquestada)
 
@@ -44,19 +43,24 @@ Compensación: si el antifraude rechaza o el circuito está abierto → `RELEASE
 | Transactional Outbox | Tabla `outbox` en cada servicio, publicador con `FOR UPDATE SKIP LOCKED` |
 | Idempotencia | `Idempotency-Key` en la API + deduplicación por `message_id` |
 | Circuit Breaker, Retry, Bulkhead, Timeout | Resilience4j en `transfer-service` → `fraud-service` |
-| Cache Aside | Redis para el resumen de cuenta |
+| Cache Aside | Redis para lecturas frecuentes; nunca sobre saldos |
 | Saga orquestada | `transfer-service` |
 | Orden de bloqueo anti-deadlock | `ledger-service` bloquea cuentas por ID ascendente |
-| Arquitectura hexagonal | Todos los servicios, verificada con ArchUnit |
+| Arquitectura hexagonal | Todos los servicios |
 
 ## Decisiones
 
-Las decisiones de arquitectura se registran como ADRs en `docs/adr/`.
+Las decisiones de arquitectura se registran como ADRs en [`docs/adr/`](adr/).
 
 ## Fases
 
-1. Core bancario: ledger, transferencias reactivas, saga, resiliencia, seguridad, observabilidad, Kubernetes local.
-2. AegisOps: agente de diagnóstico con MCP y RAG sobre la telemetría.
-3. Azure: AKS, ACR, API Management, Key Vault (infraestructura con Terraform).
-4. Serverless: Functions, Logic Apps, Storage.
-5. Incidentes inyectados, evaluación del agente y pruebas de carga.
+0. **Base presentable:** Docker Compose mínimo, CI con quality gate, reestructura de alcance y dominio del ledger con TDD.
+1. **Ledger sólido:** reservas de fondos, JPA + Flyway + Testcontainers, API contract-first, concurrencia sin deadlock.
+2. **Walking skeleton:** transferencia de punta a punta con saga, compensación, idempotencia y resiliencia. Cierra la v1.
+3. **Event-driven:** Kafka, outbox, consumidores idempotentes, reintentos y DLQ.
+4. **Seguridad:** Keycloak, OAuth2 resource server, JWT, client credentials entre servicios.
+5. **Observabilidad:** OpenTelemetry, Prometheus, Grafana, correlation id.
+6. **Reactivo, API y carga:** pruebas de API con Karate, carga con Gatling y migración de `transfer-service` a WebFlux + R2DBC.
+7. **Azure:** Terraform, ACR, AKS + Helm, Key Vault, API Management y CD.
+
+**Flotante:** tickets que se toman cuando encajan, después de la fase 2 (por ejemplo, Redis con cache aside).

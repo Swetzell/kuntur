@@ -54,7 +54,7 @@ docker compose down                        # bajar todo
 
 ## Nivel del desarrollador y forma de trabajo
 
-- El desarrollador es semi-senior en Java, Spring MVC, SQL avanzado (SPs, triggers, deadlocks) e integraciones; principiante en Docker, CI, JPA/Flyway, Kafka, reactivo, seguridad con OAuth2, Kubernetes y Azure.
+- El desarrollador es semi-senior en Java, Spring MVC, SQL avanzado (SPs, triggers, deadlocks) e integraciones. Temas que está aprendiendo en este proyecto: Docker, CI, JPA/Flyway, Kafka, reactivo, OAuth2, Kubernetes y Azure.
 - En temas nuevos, explica el concepto en lenguaje simple y con una analogía antes de proponer código.
 - Todo plan tiene dos partes:
   1. Versión mínima: lo justo para cumplir el ticket.

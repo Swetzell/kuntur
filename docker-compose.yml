@@ -1,0 +1,31 @@
+# Infraestructura local de Kuntur (KUN-2).
+# Por ahora solo PostgreSQL para ledger-service. Redpanda y Redis llegan con los tickets que los usan.
+# Credenciales: copiar .env.example a .env (ignorado por git). Instrucciones en el README.
+
+services:
+  postgres:
+    # Versión fija de PostgreSQL y del sistema base (Debian 13 "trixie"): todos corren la misma imagen.
+    image: postgres:17.12-trixie
+    environment:
+      POSTGRES_DB: ledger
+      # ":?" detiene Compose con un mensaje claro si falta la variable (por ejemplo, si no existe .env).
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER, copia .env.example a .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD, copia .env.example a .env}
+    ports:
+      # Solo accesible desde esta máquina. 5433 en el host porque 5432 suele estar ocupado por un PostgreSQL local.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # Volumen con nombre: "docker compose down" conserva los datos; "docker compose down -v" los borra.
+      - ledger-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h 127.0.0.1 fuerza TCP: durante la inicialización el servidor temporal solo escucha por socket,
+      # así que el contenedor no figura "healthy" antes de tiempo.
+      # $$ escapa el $ para que la variable la resuelva el shell del contenedor y no Compose.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  ledger-data:

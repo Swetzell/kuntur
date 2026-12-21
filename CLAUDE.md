@@ -49,7 +49,7 @@ docker compose down                        # bajar todo
 5. **Cero secretos** en código, configuración versionada o logs. Usa `.env` (ignorado) y variables de entorno.
 6. **Cambios acotados al ticket.** No refactorices fuera del alcance del ticket sin avisar.
 7. **Autoría en conceptos núcleo.** En invariantes del ledger, idempotencia, saga y compensación, outbox, consumidor idempotente y concurrencia, el desarrollador escribe la primera versión. Tu rol: revisar, señalar errores con su explicación y, solo después, completar o refactorizar. No escribas la primera versión de estos conceptos aunque te lo pida por apuro: recuérdale esta regla. Boilerplate y configuración sí los puedes implementar. Los issues de estos temas llevan la etiqueta `nucleo`.
-8. **Nota de concepto.** Cada ticket con la etiqueta `concepto` deja `docs/conceptos/<concepto>.md` con: qué problema resuelve, cómo se implementó en Kuntur, alternativas descartadas y por qué, preguntas frecuentes con su respuesta y errores comunes. El desarrollador redacta las respuestas; tú revisas que sean correctas.
+8. **Nota de concepto.** Cada ticket con la etiqueta `concepto` deja `docs/conceptos/<concepto>.md`. Antes de pedir que el desarrollador la redacte, propón para cada pregunta un experimento corto (comandos para correr y qué observar) o una explicación con analogía. Nunca redactes las respuestas de la nota. Máximo 5 preguntas por nota, alineadas con la versión mínima del ticket. Cuando el desarrollador escriba sus respuestas, revisa que sean correctas y explica cualquier error.
 9. **README como vitrina.** Al cerrar cada fase, propone las actualizaciones del README (diagramas, estado, badges, cómo probarlo).
 
 ## Nivel del desarrollador y forma de trabajo

@@ -29,4 +29,16 @@ class DineroTest {
                 .isInstanceOf(MontoInvalidoException.class)
                 .hasMessage("El monto no puede ser negativo");
     }
+
+    @Test
+    void rechazaMontoConMasDeDosDecimales() {
+        assertThatThrownBy(() -> Dinero.de("10.005", Moneda.PEN))
+                .isInstanceOf(MontoInvalidoException.class)
+                .hasMessage("El monto no puede tener más de 2 decimales");
+    }
+
+    @Test
+    void aceptaDecimalesExtraSiSonCeros() {
+        assertThat(Dinero.de("10.000", Moneda.PEN)).isEqualTo(Dinero.de("10.00", Moneda.PEN));
+    }
 }

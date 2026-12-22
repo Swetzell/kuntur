@@ -11,6 +11,10 @@ public record Dinero(BigDecimal monto, Moneda moneda) {
         if (monto.signum() < 0) {
             throw new MontoInvalidoException("El monto no puede ser negativo");
         }
+        // Los ceros finales no cambian el valor: 10.000 es válido, 10.005 no.
+        if (monto.stripTrailingZeros().scale() > 2) {
+            throw new MontoInvalidoException("El monto no puede tener más de 2 decimales");
+        }
         // BigDecimal.equals compara también la escala: sin normalizar, 150 y 150.00 serían distintos.
         monto = monto.setScale(2);
     }

@@ -47,7 +47,7 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!-- BOM -->
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
 
         <!-- Plugins (alineados con spring-boot-dependencies 4.2.0, salvo site, JaCoCo y Sonar) -->
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>

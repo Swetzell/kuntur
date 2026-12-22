@@ -8,6 +8,9 @@ public record Dinero(BigDecimal monto, Moneda moneda) {
         if (monto == null) {
             throw new MontoInvalidoException("El monto no puede ser nulo");
         }
+        if (monto.signum() < 0) {
+            throw new MontoInvalidoException("El monto no puede ser negativo");
+        }
         // BigDecimal.equals compara también la escala: sin normalizar, 150 y 150.00 serían distintos.
         monto = monto.setScale(2);
     }

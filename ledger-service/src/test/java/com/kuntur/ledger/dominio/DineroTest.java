@@ -22,4 +22,11 @@ class DineroTest {
                 .isInstanceOf(MontoInvalidoException.class)
                 .hasMessage("El monto no puede ser nulo");
     }
+
+    @Test
+    void rechazaMontoNegativo() {
+        assertThatThrownBy(() -> Dinero.de("-1.00", Moneda.PEN))
+                .isInstanceOf(MontoInvalidoException.class)
+                .hasMessage("El monto no puede ser negativo");
+    }
 }

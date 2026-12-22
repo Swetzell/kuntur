@@ -1,5 +1,9 @@
 # Kuntur
 
+[![CI](https://github.com/Swetzell/kuntur/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Swetzell/kuntur/actions/workflows/ci.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Swetzell_kuntur&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Swetzell_kuntur)
+[![Cobertura](https://sonarcloud.io/api/project_badges/measure?project=Swetzell_kuntur&metric=coverage)](https://sonarcloud.io/component_measures?id=Swetzell_kuntur&metric=coverage)
+
 Mini core bancario de microservicios, 100% backend, para **aprender y demostrar prácticas de backend de nivel bancario**: contabilidad de doble entrada, transferencias orquestadas con sagas, mensajería, resiliencia, seguridad, observabilidad y despliegue en la nube.
 
 > El banco es ficticio. Ningún dato ni operación es real.
@@ -98,12 +102,19 @@ curl http://localhost:8081/actuator/health
 # {"status":"UP"}
 ```
 
+El reporte de cobertura de JaCoCo queda en `ledger-service/target/site/jacoco/index.html`.
+
+## Integración continua
+
+Cada PR a `main` y cada push a `main` ejecutan el workflow [`ci.yml`](.github/workflows/ci.yml): `./mvnw verify` con Temurin 21 (tests y cobertura con JaCoCo) y después el análisis de SonarCloud, que falla si el quality gate no pasa. `main` está protegida: solo se entra por PR y con el check `build` en verde. Dependabot propone actualizaciones semanales de Maven y de GitHub Actions.
+
 ## Estructura
 
 ```
 kuntur/
 ├── pom.xml              # POM padre: Java 21, BOM de Spring Boot, versiones de plugins, enforcer
 ├── ledger-service/      # Contabilidad de doble entrada (Spring MVC + JPA)
+├── .github/             # Workflow de CI, Dependabot y plantilla de PR
 ├── docs/                # Arquitectura, ADRs, notas y conceptos
 ├── docker-compose.yml   # Infraestructura local (PostgreSQL)
 ├── .env.example         # Plantilla de credenciales locales (copiar a .env)

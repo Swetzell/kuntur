@@ -1,6 +1,7 @@
 package com.kuntur.ledger.dominio;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,5 +14,12 @@ class DineroTest {
 
         assertThat(sinDecimales).isEqualTo(conDecimales);
         assertThat(sinDecimales).hasSameHashCodeAs(conDecimales);
+    }
+
+    @Test
+    void rechazaMontoNulo() {
+        assertThatThrownBy(() -> new Dinero(null, Moneda.PEN))
+                .isInstanceOf(MontoInvalidoException.class)
+                .hasMessage("El monto no puede ser nulo");
     }
 }

@@ -131,4 +131,4 @@ Uso asistentes de IA (Claude Code) como pareja de programación, con reglas expl
 - **Reglas de colaboración:** la IA explica el porqué de cada decisión, respeta TDD en el dominio, no oculta problemas (nada de `@Disabled` ni bajar reglas de Sonar), justifica cada dependencia nueva y se limita al alcance del ticket.
 - **Autoría en conceptos núcleo:** invariantes del ledger, idempotencia, saga, outbox, consumidor idempotente y concurrencia los escribo yo primero; la IA revisa y explica los errores.
 - **Modo aprendizaje:** en temas nuevos, la IA explica el concepto con lenguaje simple y una analogía antes de proponer código; todo plan se divide en una versión mínima y mejoras opcionales que apruebo una por una, y no se introducen más de 3 conceptos nuevos por ticket sin preguntar.
-- **Notas de concepto:** cada ticket de aprendizaje deja una nota en `docs/conceptos/` redactada por mí y revisada por la IA.
+- **Notas de concepto:** cada ticket de aprendizaje deja una nota corta en `docs/conceptos/`. Yo hago los experimentos y doy mi versión de cada respuesta; la IA la corrige y la redacta, y yo la reviso.

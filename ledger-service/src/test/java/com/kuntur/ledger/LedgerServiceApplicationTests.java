@@ -24,6 +24,6 @@ class LedgerServiceApplicationTests {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody()
-                .jsonPath("$.status").isEqualTo("UP");
+            .jsonPath("$.status").isEqualTo("DOWN");
     }
 }

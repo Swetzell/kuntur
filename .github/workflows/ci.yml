@@ -1,0 +1,44 @@
+# CI de Kuntur: build, tests, cobertura y quality gate en cada PR a main y en cada push a main.
+# El job "build" es el check que exige la protección de main: si cambias su nombre,
+# actualiza también la protección o los PR quedarán esperando un check que no llega.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Mínimo privilegio: el GITHUB_TOKEN del run solo puede leer el repositorio.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Historia completa: Sonar la usa para saber qué líneas son "código nuevo" (blame).
+          fetch-depth: 0
+
+      - name: JDK 21 (Temurin) con caché de Maven
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          # Cachea ~/.m2; la clave sale del hash de los pom.xml.
+          cache: maven
+
+      - name: Build y tests (./mvnw verify)
+        run: ./mvnw -B verify
+
+      - name: Análisis SonarCloud y quality gate
+        env:
+          # El scanner lee el token de esta variable; nunca se escribe en el POM ni en el log.
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        # qualitygate.wait: el paso espera el veredicto y falla si el quality gate está en rojo.
+        run: ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.qualitygate.wait=true

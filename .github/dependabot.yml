@@ -1,0 +1,20 @@
+# Dependabot abre PRs con actualizaciones de versión. Cada PR pasa por el mismo CI que cualquier otro.
+# Importante: los PRs de Dependabot no ven los secrets de Actions, solo los de Dependabot.
+# SONAR_TOKEN tiene que existir también en Settings > Secrets and variables > Dependabot.
+version: 2
+updates:
+  # Dependencias y plugins de Maven (incluye la propiedad spring-boot.version del BOM).
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+
+  # Versiones de las actions usadas en .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(ci)

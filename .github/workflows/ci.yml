@@ -21,9 +21,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          # Historia completa: Sonar la usa para saber qué líneas son "código nuevo" (blame).
-          fetch-depth: 0
+
 
       - name: JDK 21 (Temurin) con caché de Maven
         uses: actions/setup-java@v6

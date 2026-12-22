@@ -15,7 +15,7 @@
         1. Maven permite un solo <parent>. Si lo ocupara spring-boot-starter-parent, Kuntur no
            podría tener su propio padre corporativo (o colgar de otro) sin perder el de Boot.
            Importando el BOM con scope=import, el slot de herencia queda libre y además podemos
-           importar otros BOM en paralelo (más adelante, el de Spring AI).
+           importar otros BOM en paralelo cuando hagan falta.
         2. Un BOM solo gestiona versiones de DEPENDENCIAS; no gestiona plugins. starter-parent
            sí trae pluginManagement, pero lo hace de forma implícita. Aquí la gestión de plugins
            es explícita y nuestra: cada versión está fijada abajo y el enforcer
@@ -32,7 +32,7 @@
     <packaging>pom</packaging>
 
     <name>Kuntur</name>
-    <description>Mini core bancario de microservicios (banco ficticio) con capa de IA AegisOps.</description>
+    <description>Mini core bancario de microservicios (banco ficticio), 100% backend.</description>
 
     <modules>
         <module>ledger-service</module>
@@ -47,9 +47,9 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <!-- BOM -->
-        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-boot.version>4.2.1</spring-boot.version>
 
-        <!-- Plugins (alineados con spring-boot-dependencies 4.2.0, salvo site) -->
+        <!-- Plugins (alineados con spring-boot-dependencies 4.2.0, salvo site, JaCoCo y Sonar) -->
         <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
@@ -61,6 +61,22 @@
         <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
         <!-- Boot no gestiona site; requirePluginVersions lo exige porque revisa la fase site. -->
         <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
+        <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
+        <!-- Boot no gestiona JaCoCo ni el scanner de Sonar: versiones estables de Maven Central. -->
+        <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
+        <sonar-maven-plugin.version>5.9.0.7382</sonar-maven-plugin.version>
+
+        <!--
+            Valor inicial de argLine. jacoco:prepare-agent le agrega su agente y surefire lo lee
+            con @{argLine}. Sin este valor vacío, si JaCoCo se salta (-Djacoco.skip=true),
+            @{argLine} quedaría sin resolver y la JVM de los tests no arrancaría.
+        -->
+        <argLine></argLine>
+
+        <!-- SonarCloud. El token NO va aquí: el scanner lo lee de la variable de entorno SONAR_TOKEN. -->
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.organization>swetzell</sonar.organization>
+        <sonar.projectKey>Swetzell_kuntur</sonar.projectKey>
     </properties>
 
     <dependencyManagement>
@@ -102,6 +118,19 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
+                    <configuration>
+                        <!--
+                            @{argLine} (no ${argLine}) se evalúa tarde, cuando jacoco:prepare-agent ya
+                            agregó su agente: así conviven los dos. Con ${argLine} o un argLine fijo,
+                            el agente de JaCoCo se pierde y la cobertura queda en 0% sin ningún error.
+
+                            Mockito como -javaagent: desde el JDK 21 cargar agentes en caliente emite un
+                            aviso y un JDK futuro lo prohibirá (JEP 451). La ruta del jar la expone
+                            dependency:properties. Requisito: el módulo tiene mockito-core en test
+                            (llega con los starters de test de Spring Boot).
+                        -->
+                        <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -127,6 +156,22 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-site-plugin</artifactId>
                     <version>${maven-site-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven-dependency-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>${jacoco-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <!-- Se invoca desde CI con ./mvnw sonar:sonar; no se ata a ninguna fase. -->
+                    <groupId>org.sonarsource.scanner.maven</groupId>
+                    <artifactId>sonar-maven-plugin</artifactId>
+                    <version>${sonar-maven-plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -176,6 +221,44 @@
                                 </requirePluginVersions>
                             </rules>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Define la propiedad ${org.mockito:mockito-core:jar} (ruta del jar) que usa el argLine de surefire. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>rutas-de-dependencias</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+                Cobertura: prepare-agent cuelga el agente de JaCoCo de la JVM de los tests (vía argLine);
+                report escribe target/site/jacoco/jacoco.xml (lo lee Sonar) e index.html (para humanos).
+            -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>agente-de-cobertura</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>reporte-de-cobertura</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>

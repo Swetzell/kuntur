@@ -61,4 +61,24 @@ class DineroTest {
             .isInstanceOf(MonedaNoCoincideException.class)
             .hasMessage("Las monedas no coinciden");
     }
+
+    @Test
+    void restarDosMontosDeDinero(){
+        Dinero primerMonto = Dinero.de("10.25", Moneda.PEN);
+        Dinero segundoMonto = Dinero.de("5.50", Moneda.PEN);
+
+        Dinero restarDinero = primerMonto.restar(segundoMonto);
+
+        assertThat(restarDinero).isEqualTo(Dinero.de("4.75",Moneda.PEN));
+    }
+
+    @Test
+    void restarDosMontosDeMonedasDistintasFalla(){
+        Dinero primerMonto = Dinero.de("10.25", Moneda.PEN);
+        Dinero segundoMonto = Dinero.de("5.50", Moneda.USD);
+
+        assertThatThrownBy(() -> primerMonto.restar(segundoMonto))
+            .isInstanceOf(MonedaNoCoincideException.class)
+            .hasMessage("Las monedas no coinciden");
+    }
 }

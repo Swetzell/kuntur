@@ -41,4 +41,14 @@ class DineroTest {
     void aceptaDecimalesExtraSiSonCeros() {
         assertThat(Dinero.de("10.000", Moneda.PEN)).isEqualTo(Dinero.de("10.00", Moneda.PEN));
     }
+
+    @Test
+    void sumaDosMontosDeDinero() {
+        Dinero primerMonto = Dinero.de("10.75", Moneda.PEN);
+        Dinero segundoMonto = Dinero.de("5.50", Moneda.PEN);
+
+        Dinero sumaDinero = primerMonto.sumar(segundoMonto);
+
+        assertThat(sumaDinero).isEqualTo(Dinero.de("16.25", Moneda.PEN));
+    }
 }

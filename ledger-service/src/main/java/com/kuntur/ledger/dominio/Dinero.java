@@ -22,4 +22,8 @@ public record Dinero(BigDecimal monto, Moneda moneda) {
     public static Dinero de(String monto, Moneda moneda) {
         return new Dinero(new BigDecimal(monto), moneda);
     }
+
+    public Dinero sumar(Dinero otro) {
+        return new Dinero(monto.add(otro.monto), moneda);
+    }
 }

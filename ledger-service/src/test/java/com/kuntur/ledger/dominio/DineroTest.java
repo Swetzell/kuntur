@@ -81,4 +81,11 @@ class DineroTest {
             .isInstanceOf(MonedaNoCoincideException.class)
             .hasMessage("Las monedas no coinciden");
     }
+
+    @Test
+    void rechazaMonedaNula() {
+        assertThatThrownBy(() -> Dinero.de("10.00", null))
+                .isInstanceOf(MonedaInvalidaException.class)
+                .hasMessage("La moneda no puede ser nula");
+    }
 }

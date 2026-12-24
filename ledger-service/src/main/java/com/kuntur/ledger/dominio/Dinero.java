@@ -15,6 +15,9 @@ public record Dinero(BigDecimal monto, Moneda moneda) {
         if (monto.stripTrailingZeros().scale() > 2) {
             throw new MontoInvalidoException("El monto no puede tener más de 2 decimales");
         }
+        if (moneda == null) {
+            throw new MonedaInvalidaException("La moneda no puede ser nula");
+        }
         // BigDecimal.equals compara también la escala: sin normalizar, 150 y 150.00 serían distintos.
         monto = monto.setScale(2);
     }

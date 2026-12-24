@@ -24,6 +24,9 @@ public record Dinero(BigDecimal monto, Moneda moneda) {
     }
 
     public Dinero sumar(Dinero otro) {
+        if (!moneda.equals(otro.moneda)) {
+            throw new MonedaNoCoincideException("Las monedas no coinciden");
+        }
         return new Dinero(monto.add(otro.monto), moneda);
     }
 }

@@ -51,4 +51,14 @@ class DineroTest {
 
         assertThat(sumaDinero).isEqualTo(Dinero.de("16.25", Moneda.PEN));
     }
+
+    @Test
+    void sumarDosMontosDeMonedasDistintasFalla() {
+        Dinero primerMonto = Dinero.de("10.00", Moneda.PEN);
+        Dinero segundoMonto = Dinero.de("5.50", Moneda.USD);
+
+        assertThatThrownBy(() -> primerMonto.sumar(segundoMonto))
+            .isInstanceOf(MonedaNoCoincideException.class)
+            .hasMessage("Las monedas no coinciden");
+    }
 }

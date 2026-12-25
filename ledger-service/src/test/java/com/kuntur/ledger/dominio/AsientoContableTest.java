@@ -2,6 +2,7 @@ package com.kuntur.ledger.dominio;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,4 +49,18 @@ class AsientoContableTest {
         assertThat(asiento.lineas()).containsExactly(lineaOrigen,lineaDestino);
     }
 
+    @Test
+    public void probarQueElAsientoCreadoNoCambia(){
+        CuentaId origen = new CuentaId(UUID.randomUUID());
+        CuentaId destino = new CuentaId(UUID.randomUUID());
+
+        LineaAsiento lineaOrigen = new LineaAsiento(origen,TipoMovimiento.CARGO,Dinero.de("50.00",Moneda.PEN));
+        LineaAsiento lineaDestino = new LineaAsiento(destino, TipoMovimiento.ABONO, Dinero.de("50.00", Moneda.PEN));
+
+        List<LineaAsiento> lineas = new ArrayList<>(List.of(lineaOrigen,lineaDestino));
+
+        AsientoContable asiento =  new AsientoContable(lineas);
+        lineas.remove(lineaOrigen);
+        assertThat(asiento.lineas()).containsExactly(lineaOrigen,lineaDestino);
+    }
 }

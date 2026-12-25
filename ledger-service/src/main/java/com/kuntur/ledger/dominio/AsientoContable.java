@@ -7,6 +7,8 @@ import java.util.Set;
 public record AsientoContable(List<LineaAsiento> lineas) {
     public AsientoContable{
 
+        lineas = List.copyOf(lineas);
+
         Set<CuentaId> cuentas = new HashSet<>();
         for(LineaAsiento linea: lineas){
             cuentas.add(linea.cuentaId());

@@ -1,0 +1,22 @@
+package com.kuntur.ledger.dominio;
+
+import java.math.BigDecimal;
+
+public class Cuenta {
+
+    private final CuentaId cuentaId;
+    private final Dinero saldo;
+
+    private Cuenta(CuentaId cuentaId, Dinero saldo) {
+        this.cuentaId = cuentaId;
+        this.saldo = saldo;
+    }
+
+    public static Cuenta abrir(CuentaId cuentaId,Moneda moneda) {
+        return new Cuenta(cuentaId,Dinero.de("0.00",moneda));
+    }
+
+    public Dinero saldo(){
+        return saldo;
+    }
+}

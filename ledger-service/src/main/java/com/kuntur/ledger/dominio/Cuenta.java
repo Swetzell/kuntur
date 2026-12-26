@@ -19,4 +19,14 @@ public class Cuenta {
     public Dinero saldo(){
         return saldo;
     }
+
+    public Cuenta registrar(AsientoContable asiento) {
+        Dinero saldoActual = saldo();
+        for (LineaAsiento lineaAsiento : asiento.lineas() ){
+            if(lineaAsiento.cuentaId().equals(cuentaId)){
+                saldoActual = saldoActual.sumar(lineaAsiento.dinero());
+            }
+        }
+        return new Cuenta(cuentaId, saldoActual);
+    }
 }

@@ -2,6 +2,9 @@ package com.kuntur.ledger.dominio;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class CuentaTest {
@@ -13,5 +16,23 @@ public class CuentaTest {
         Cuenta cuenta = Cuenta.abrir(cuentaId,Moneda.PEN);
 
         assertThat(cuenta.saldo()).isEqualTo(Dinero.de("0.00",Moneda.PEN));
+    }
+
+    @Test
+    public void probarQueElAbonoQuedaCorrecto(){
+        CuentaId idOrigen = new CuentaId(UUID.randomUUID());
+        CuentaId idDestino = new CuentaId(UUID.randomUUID());
+
+        Cuenta cuentaLuis = Cuenta.abrir(idDestino,Moneda.PEN);
+
+        LineaAsiento lineaOrigen = new LineaAsiento(idOrigen,TipoMovimiento.CARGO,Dinero.de("50.00",Moneda.PEN));
+        LineaAsiento lineaDestino = new LineaAsiento(idDestino, TipoMovimiento.ABONO, Dinero.de("50.00", Moneda.PEN));
+
+        List<LineaAsiento> lineas = new ArrayList<>(List.of(lineaOrigen,lineaDestino));
+
+        AsientoContable asiento = new AsientoContable(lineas);
+        Cuenta luisActualizado = cuentaLuis.registrar(asiento);
+
+        assertThat(luisActualizado.saldo()).isEqualTo(Dinero.de("50.00",Moneda.PEN));
     }
 }

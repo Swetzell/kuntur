@@ -63,4 +63,18 @@ class AsientoContableTest {
         lineas.remove(lineaOrigen);
         assertThat(asiento.lineas()).containsExactly(lineaOrigen,lineaDestino);
     }
+
+    @Test
+    public void elTotalDeCargosDebeSerIgualAAbonos(){
+
+        CuentaId cuentaOrigen = new CuentaId(UUID.randomUUID());
+        CuentaId cuentaDestino = new CuentaId(UUID.randomUUID());
+
+        LineaAsiento primeraLineaAsiento = new LineaAsiento(cuentaOrigen,TipoMovimiento.CARGO,Dinero.de("50.00",Moneda.PEN));
+        LineaAsiento segundaLineaAsiento = new LineaAsiento(cuentaDestino,TipoMovimiento.ABONO,Dinero.de("80.00",Moneda.PEN));
+
+        assertThatThrownBy(() -> new AsientoContable(List.of(primeraLineaAsiento,segundaLineaAsiento)))
+            .isInstanceOf(AsientoInvalidoException.class)
+            .hasMessage("El total de cargos debe ser igual al total de abonos");
+    }
 }

@@ -22,9 +22,13 @@ public class Cuenta {
 
     public Cuenta registrar(AsientoContable asiento) {
         Dinero saldoActual = saldo();
-        for (LineaAsiento lineaAsiento : asiento.lineas() ){
-            if(lineaAsiento.cuentaId().equals(cuentaId)){
-                saldoActual = saldoActual.sumar(lineaAsiento.dinero());
+        for (LineaAsiento lineaAsiento : asiento.lineas()) {
+            if (lineaAsiento.cuentaId().equals(cuentaId)) {
+                if (lineaAsiento.tipoMovimiento() == TipoMovimiento.ABONO) {
+                    saldoActual = saldoActual.sumar(lineaAsiento.dinero());
+                } else {
+                    saldoActual = saldoActual.restar(lineaAsiento.dinero());
+                }
             }
         }
         return new Cuenta(cuentaId, saldoActual);

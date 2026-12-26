@@ -35,4 +35,28 @@ public class CuentaTest {
 
         assertThat(luisActualizado.saldo()).isEqualTo(Dinero.de("50.00",Moneda.PEN));
     }
+
+    @Test
+    public void probarQueElCargoQuedaCorrecto(){
+        CuentaId idOrigen = new CuentaId(UUID.randomUUID());
+        CuentaId idDestino = new CuentaId(UUID.randomUUID());
+
+        Cuenta cuentaLuis = Cuenta.abrir(idDestino,Moneda.PEN);
+
+        LineaAsiento lineaOrigen = new LineaAsiento(idOrigen,TipoMovimiento.CARGO,Dinero.de("50.00",Moneda.PEN));
+        LineaAsiento lineaDestino = new LineaAsiento(idDestino, TipoMovimiento.ABONO, Dinero.de("50.00", Moneda.PEN));
+
+        List<LineaAsiento> lineas = new ArrayList<>(List.of(lineaOrigen,lineaDestino));
+
+        AsientoContable asiento = new AsientoContable(lineas);
+        Cuenta luisActualizado = cuentaLuis.registrar(asiento);
+
+        LineaAsiento pagoDeLuis = new LineaAsiento(idDestino, TipoMovimiento.CARGO, Dinero.de("20.00", Moneda.PEN));
+        LineaAsiento cobroDeAna = new LineaAsiento(idOrigen, TipoMovimiento.ABONO, Dinero.de("20.00", Moneda.PEN));
+
+        AsientoContable segundoAsiento = new AsientoContable(List.of(pagoDeLuis, cobroDeAna));
+        Cuenta luisDespuesDePagar = luisActualizado.registrar(segundoAsiento);
+
+        assertThat(luisDespuesDePagar.saldo()).isEqualTo(Dinero.de("30.00",Moneda.PEN));
+    }
 }

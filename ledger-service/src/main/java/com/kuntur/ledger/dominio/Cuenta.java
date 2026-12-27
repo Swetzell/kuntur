@@ -27,6 +27,9 @@ public class Cuenta {
                 if (lineaAsiento.tipoMovimiento() == TipoMovimiento.ABONO) {
                     saldoActual = saldoActual.sumar(lineaAsiento.dinero());
                 } else {
+                    if(saldoActual.monto().compareTo(lineaAsiento.dinero().monto()) < 0){
+                        throw new SaldoInsuficienteException("Saldo insuficiente");
+                    }
                     saldoActual = saldoActual.restar(lineaAsiento.dinero());
                 }
             }

@@ -18,7 +18,7 @@ Construir, fase por fase, un sistema que reproduzca los problemas reales de un c
 
 | Fase | Contenido | Estado |
 | :--- | :--- | :--- |
-| 0. Base presentable | Docker Compose, CI con quality gate, reestructura de alcance, dominio del ledger con TDD | En curso |
+| 0. Base presentable | Docker Compose, CI con quality gate, reestructura de alcance, dominio del ledger con TDD | Completada |
 | 1. Ledger sólido | Reservas, JPA + Flyway + Testcontainers, API contract-first, concurrencia | Pendiente |
 | 2. Walking skeleton | Transferencia de punta a punta: saga, compensación, idempotencia, resiliencia (v1) | Pendiente |
 | 3. Event-driven | Kafka, outbox, consumidores idempotentes, DLQ | Pendiente |
@@ -31,7 +31,7 @@ Construir, fase por fase, un sistema que reproduzca los problemas reales de un c
 
 | Módulo | Estado | Puerto |
 | :--- | :--- | :--- |
-| `ledger-service` | Esqueleto: arranca y expone `/actuator/health` | 8081 |
+| `ledger-service` | Dominio completo (asientos, cuentas y saldos); falta persistencia y API. Expone `/actuator/health` | 8081 |
 | `transfer-service` | Pendiente (fase 2) | — |
 | `fraud-service` | Pendiente (fase 2) | — |
 

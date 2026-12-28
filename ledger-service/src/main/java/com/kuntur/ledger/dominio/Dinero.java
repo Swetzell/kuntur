@@ -36,7 +36,7 @@ public record Dinero(BigDecimal monto, Moneda moneda) {
         return new Dinero(monto.subtract(otro.monto), moneda);
     }
 
-    private void validarMismaMoneda(Dinero otro) {
+     void validarMismaMoneda(Dinero otro) {
         if (!moneda.equals(otro.moneda)) {
             throw new MonedaNoCoincideException("Las monedas no coinciden");
         }

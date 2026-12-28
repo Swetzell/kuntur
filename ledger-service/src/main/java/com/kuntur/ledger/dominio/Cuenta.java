@@ -1,6 +1,5 @@
 package com.kuntur.ledger.dominio;
 
-import java.math.BigDecimal;
 
 public class Cuenta {
 
@@ -27,6 +26,7 @@ public class Cuenta {
                 if (lineaAsiento.tipoMovimiento() == TipoMovimiento.ABONO) {
                     saldoActual = saldoActual.sumar(lineaAsiento.dinero());
                 } else {
+                    saldoActual.validarMismaMoneda(lineaAsiento.dinero());
                     if(saldoActual.monto().compareTo(lineaAsiento.dinero().monto()) < 0){
                         throw new SaldoInsuficienteException("Saldo insuficiente");
                     }
